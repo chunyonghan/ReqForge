@@ -8,10 +8,10 @@ spring:
     default: dev
   datasource:
     # 笔记外知识：DataSource 是应用访问关系型数据库的统一连接入口。
-    # 默认值只服务于本机 Docker 学习环境；部署到其他环境时通过环境变量覆盖，避免把真实密码写入代码。
+    # 地址和用户名沿用本机 Docker 学习环境的默认值；密码不再给默认值，必须由环境变量提供，避免凭据进入版本库。
     url: ${REQFORGE_DB_URL:jdbc:postgresql://127.0.0.1:5432/reqforge}
     username: ${REQFORGE_DB_USERNAME:reqforge}
-    password: ${REQFORGE_DB_PASSWORD:ReqForgeLocal_ChangeMe_2026}
+    password: ${REQFORGE_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       # 连接池参数全部配置化，后续压测时可以调整而无需改代码。
