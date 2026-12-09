@@ -1,0 +1,6 @@
+{
+  "expectedPassed": false,
+  "expectedRules": ["PLANTUML_SYNTAX_INVALID"],
+  "expectedPaths": ["$.usecaseCode"],
+  "notes": "用例别名关键字 as 错写为 aass；真实 PlantUML 应报告 ERROR。缺少大括号的旧例子会被 PlantUML 容错，不作为反例。"
+}

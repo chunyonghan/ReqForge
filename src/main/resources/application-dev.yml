@@ -1,0 +1,9 @@
+logging:
+  level:
+    # 开发时展示项目 DEBUG 细节，方便调试；框架自身仍按默认日志级别运行。
+    com.reqforge: DEBUG
+
+reqforge:
+  ai:
+    # 开发环境从环境变量读取密钥；没有模型功能时可以暂时留空。
+    api-key: ${REQFORGE_AI_API_KEY:}

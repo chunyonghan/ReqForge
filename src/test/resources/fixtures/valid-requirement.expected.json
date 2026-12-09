@@ -1,0 +1,6 @@
+{
+  "expectedPassed": true,
+  "expectedRules": [],
+  "expectedPaths": [],
+  "notes": "确定性检查全部通过；业务语义是否正确不由本夹具或门禁证明。"
+}

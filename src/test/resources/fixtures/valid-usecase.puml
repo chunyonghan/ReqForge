@@ -1,0 +1,8 @@
+@startuml
+left to right direction
+actor "管理员" as Admin
+rectangle ReqForge {
+  usecase "提交需求" as Submit
+}
+Admin --> Submit
+@enduml

@@ -1,0 +1,6 @@
+{
+  "expectedPassed": false,
+  "expectedRules": ["SCHEMA_INVALID"],
+  "expectedPaths": ["$.acceptanceCriteria"],
+  "notes": "删除 acceptanceCriteria 顶层必填字段。"
+}

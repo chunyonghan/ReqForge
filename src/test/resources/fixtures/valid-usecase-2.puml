@@ -1,0 +1,5 @@
+@startuml
+actor "用户" as User
+usecase "查看需求" as View
+User --> View
+@enduml

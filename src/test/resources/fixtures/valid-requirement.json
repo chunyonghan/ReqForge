@@ -1,0 +1,76 @@
+{
+  "actors": [
+    {
+      "actorId": "ACT-001",
+      "name": "管理员",
+      "description": "负责提交需求的系统使用者",
+      "sourceQuote": "管理员",
+      "relatedRequirementIds": ["FR-001"]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "requirementId": "FR-001",
+      "title": "提交需求",
+      "description": "管理员可以提交需求",
+      "sourceQuote": "管理员可以提交需求",
+      "requirementStatus": "CONFIRMED"
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "requirementId": "NFR-001",
+      "title": "响应时间",
+      "description": "系统应在3秒内返回结果",
+      "sourceQuote": "系统应在3秒内返回结果",
+      "requirementStatus": "CONFIRMED",
+      "qualityAttribute": "PERFORMANCE"
+    }
+  ],
+  "businessRules": [
+    {
+      "ruleId": "BR-001",
+      "description": "超过3天需要审批",
+      "sourceQuote": "超过3天需要审批",
+      "relatedRequirementIds": ["FR-001"]
+    }
+  ],
+  "exceptions": [
+    {
+      "exceptionId": "EX-001",
+      "description": "无法保存需求时提示错误",
+      "sourceQuote": "无法保存需求",
+      "relatedRequirementIds": ["FR-001"]
+    }
+  ],
+  "acceptanceCriteria": [
+    {
+      "criterionId": "AC-001",
+      "requirementId": "FR-001",
+      "description": "提交后系统保存需求并返回任务编号",
+      "verificationMethod": "接口测试",
+      "expectedResult": "返回任务编号且需求可查询"
+    }
+  ],
+  "openQuestions": [
+    {
+      "questionId": "Q-001",
+      "question": "审批人由谁配置？",
+      "relatedRequirementIds": ["FR-001"]
+    }
+  ],
+  "assumptions": [
+    {
+      "assumptionId": "ASM-001",
+      "description": "管理员已经完成登录",
+      "basis": "提交动作发生在系统会话中",
+      "relatedRequirementIds": ["FR-001"]
+    }
+  ],
+  "traceability": [
+    {
+      "sourceQuote": "管理员可以提交需求",
+      "requirementId": "FR-001"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+logging:
+  level:
+    # 生产环境减少调试噪音，只保留项目 INFO 及以上日志。
+    com.reqforge: INFO
+
+reqforge:
+  ai:
+    # 生产环境缺少密钥时让应用启动失败，尽早发现部署配置错误。
+    api-key: ${REQFORGE_AI_API_KEY}

@@ -1,0 +1,5 @@
+{
+  "expectedPassed": false,
+  "expectedRules": ["MERMAID_PRECHECK_INVALID"],
+  "notes": "流程连线缺少目标节点。MVP 预检不声称覆盖完整 Mermaid 语法。"
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reqforge.local/schema/eval-case.schema.json",
+  "title": "ReqForge 7A evaluation case",
+  "description": "7A 评测用例草稿契约。humanAnnotation 在人工审查完成前必须保持空值，不能由模型自行冻结。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "caseId",
+    "category",
+    "rawRequirement",
+    "annotationStatus",
+    "humanAnnotation"
+  ],
+  "properties": {
+    "caseId": {
+      "type": "string",
+      "pattern": "^7A-[0-9]{2}$",
+      "description": "固定编号，范围为 7A-01 至 7A-30。"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "basic",
+        "multi-role",
+        "exception",
+        "non-functional",
+        "ambiguous"
+      ],
+      "description": "用例类别，用于分层统计。"
+    },
+    "rawRequirement": {
+      "type": "string",
+      "minLength": 1,
+      "description": "冻结后四组实验必须使用完全相同的原始需求文本。"
+    },
+    "annotationStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_REVIEW",
+        "FROZEN"
+      ],
+      "description": "只有人工确认后才允许改为 FROZEN。"
+    },
+    "humanAnnotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyActions",
+        "expectedRequirements",
+        "acceptableDiagramElements",
+        "notes"
+      ],
+      "properties": {
+        "keyActions": {
+          "type": "array",
+          "description": "人工确认的关键业务动作及参与角色。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["action", "actor"],
+            "properties": {
+              "action": { "type": "string", "minLength": 1 },
+              "actor": { "type": "string", "minLength": 1 },
+              "expectedOutcome": { "type": "string" }
+            }
+          }
+        },
+        "expectedRequirements": {
+          "type": "array",
+          "description": "人工确认的可验收需求。每一项对应一个可追踪要求。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["requirementKey", "statement", "qualityAttribute", "verificationMethod", "expectedResult"],
+            "properties": {
+              "requirementKey": { "type": "string", "minLength": 1 },
+              "statement": { "type": "string", "minLength": 1 },
+              "qualityAttribute": { "type": "string", "minLength": 1 },
+              "verificationMethod": { "type": "string", "minLength": 1 },
+              "expectedResult": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "acceptableDiagramElements": {
+          "type": "array",
+          "description": "人工确认可接受的角色、动作、分支和关键关系。",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["elementType", "label"],
+            "properties": {
+              "elementType": {
+                "type": "string",
+                "enum": ["actor", "action", "decision", "relationship", "system", "note"]
+              },
+              "label": { "type": "string", "minLength": 1 },
+              "required": { "type": "boolean" }
+            }
+          }
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

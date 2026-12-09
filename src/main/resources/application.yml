@@ -1,0 +1,96 @@
+spring:
+  application:
+    # 应用名称会显示在日志中，便于区分同一环境内的多个服务。
+    name: ReqForge
+  profiles:
+    # 本地默认使用开发配置；部署环境显式选择 prod。
+    # 对照实验额外启用 evaluation（如 dev,evaluation），否则不注册 /api/v1/evaluation 接口。
+    default: dev
+  datasource:
+    # 笔记外知识：DataSource 是应用访问关系型数据库的统一连接入口。
+    # 默认值只服务于本机 Docker 学习环境；部署到其他环境时通过环境变量覆盖，避免把真实密码写入代码。
+    url: ${REQFORGE_DB_URL:jdbc:postgresql://127.0.0.1:5432/reqforge}
+    username: ${REQFORGE_DB_USERNAME:reqforge}
+    password: ${REQFORGE_DB_PASSWORD:ReqForgeLocal_ChangeMe_2026}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # 连接池参数全部配置化，后续压测时可以调整而无需改代码。
+      pool-name: ReqForgeHikariPool
+      maximum-pool-size: ${REQFORGE_DB_MAX_POOL_SIZE:10}
+      minimum-idle: ${REQFORGE_DB_MIN_IDLE:2}
+      connection-timeout: ${REQFORGE_DB_CONNECTION_TIMEOUT_MS:30000}
+  jpa:
+    # API 请求结束后立即关闭 EntityManager，避免把数据库连接隐式带到 Web 层。
+    # 笔记外知识：Open EntityManager in View 容易掩盖查询边界，服务层显式完成数据访问更容易测试。
+    open-in-view: false
+    hibernate:
+      # 只允许 Hibernate 校验实体与迁移后的表结构，不允许它自动改表。
+      # 表结构的唯一来源是 Flyway，防止开发环境和生产环境悄悄产生不同的 DDL。
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # 所有 Instant 持久化为 UTC，避免服务器时区变化导致时间比较不一致。
+        jdbc:
+          time_zone: UTC
+        # 默认关闭 SQL 格式化，减少日志噪音；排查 SQL 时可通过 profile 覆盖。
+        format_sql: false
+  flyway:
+    # 笔记外知识：Flyway 通过 V1__xxx.sql 这类版本文件记录数据库演进历史。
+    enabled: true
+    locations: classpath:db/migration
+    # 禁止把已有非 Flyway 数据库自动伪装成已迁移，避免漏执行初始化脚本。
+    baseline-on-migrate: false
+    # 迁移前校验历史脚本的 checksum，防止已执行脚本被静默修改。
+    validate-on-migrate: true
+
+server:
+  # 可通过 SERVER_PORT 覆盖默认端口，便于部署平台分配端口。
+  port: ${SERVER_PORT:8080}
+
+logging:
+  pattern:
+    # 从 MDC 读取请求追踪编号。没有编号时显示空值，不影响应用启动。
+    level: "%5p [traceId:%X{traceId:-}]"
+
+reqforge:
+  ai:
+    # API Key 只从环境变量读取，不写入源码或版本库；默认 profile 允许为空。
+    api-key: ${REQFORGE_AI_API_KEY:}
+    # 兼容 OpenAI Chat Completions 协议的模型网关；可替换为企业内部代理地址。
+    base-url: ${REQFORGE_AI_BASE_URL:https://api.deepseek.com}
+    model: ${REQFORGE_AI_MODEL:deepseek-chat}
+    connect-timeout-ms: ${REQFORGE_AI_CONNECT_TIMEOUT_MS:5000}
+    # 硅基流动部分模型的首次生成可能超过 30 秒；120 秒只限制单次 HTTP 等待，仍由 max-output-tokens 控制成本。
+    # 如需更严格的实验窗口，可通过 REQFORGE_AI_READ_TIMEOUT_MS 覆盖此默认值。
+    read-timeout-ms: ${REQFORGE_AI_READ_TIMEOUT_MS:120000}
+    max-output-tokens: ${REQFORGE_AI_MAX_OUTPUT_TOKENS:4096}
+    # 结构化抽取默认关闭模型思考阶段，减少等待和无效 Token；需要时可通过环境变量打开。
+    enable-thinking: ${REQFORGE_AI_ENABLE_THINKING:false}
+    max-retries: ${REQFORGE_AI_MAX_RETRIES:2}
+    retry-backoff-ms: ${REQFORGE_AI_RETRY_BACKOFF_MS:250}
+    extractor-repair-rounds: ${REQFORGE_AI_EXTRACTOR_REPAIR_ROUNDS:2}
+    writer-repair-rounds: ${REQFORGE_AI_WRITER_REPAIR_ROUNDS:2}
+    reviewer-max-tool-calls: ${REQFORGE_AI_REVIEWER_MAX_TOOL_CALLS:2}
+  workflow:
+    # Reviewer 回流最多 2 轮；连续两轮问题集合不变时提前结束，防止模型调用无界增长。
+    max-review-rounds: ${REQFORGE_WORKFLOW_MAX_REVIEW_ROUNDS:2}
+  gate:
+    # 学习映射：第 24 章参数校验、第 26 章统一错误；Schema/子进程是笔记外知识。
+    # Maven 将唯一来源 data/contract/requirement-schema.json 打包进 classpath。
+    # 显式指定错误路径会返回失败，不回退到另一份契约悄悄放行。
+    schema-path: ${REQFORGE_SCHEMA_PATH:classpath:contract/requirement-schema.json}
+    # Maven 自动准备锁定版本 JAR；也允许用环境变量指定本机工具文件路径。
+    plantuml-jar-path: ${REQFORGE_PLANTUML_JAR:classpath:tools/plantuml.jar}
+    # 子进程超时后返回 PLANTUML_SYNTAX_INVALID，避免门禁线程无限等待。
+    plantuml-timeout-ms: ${REQFORGE_PLANTUML_TIMEOUT_MS:5000}
+    # 输入长度及进程输出上限，防止失控生成占满内存；超限作为门禁失败返回。
+    max-diagram-chars: ${REQFORGE_GATE_MAX_DIAGRAM_CHARS:100000}
+    plantuml-max-output-bytes: ${REQFORGE_PLANTUML_MAX_OUTPUT_BYTES:16384}
+
+# 学习映射：课程第 25 章 Micrometer/Prometheus 监控。
+management:
+  endpoints:
+    web:
+      # 仅暴露健康检查和 Prometheus 抓取端点，避免公开 env、configprops 等敏感管理信息。
+      exposure:
+        include: health,prometheus

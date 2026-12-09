@@ -1,0 +1,6 @@
+{
+  "expectedPassed": false,
+  "expectedRules": ["REQUIREMENT_ID_DUPLICATE"],
+  "expectedPaths": ["$.functionalRequirements[1].requirementId"],
+  "notes": "functionalRequirements 内两条记录使用同一个 requirementId。"
+}

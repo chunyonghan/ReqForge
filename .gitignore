@@ -1,0 +1,53 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### IntelliJ IDEA ###
+# 整个 .idea 都不提交：里面有 dataSources.local.xml（含数据库用户名等本机凭据）
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Java ###
+*.class
+hs_err_pid*
+replay_pid*
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### ReqForge local data and generated outputs ###
+.env
+.env.*
+!.env.example
+*.log
+/data/runtime/
+/data/evaluation/runs/
+/data/evaluation/results-*/
+/data/evaluation/judge-*/
+/thesis/

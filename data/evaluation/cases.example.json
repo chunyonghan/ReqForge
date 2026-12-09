@@ -1,0 +1,14 @@
+[
+  {
+    "caseId": "submit-basic",
+    "rawRequirement": "管理员可以提交需求。系统应在3秒内返回结果。"
+  },
+  {
+    "caseId": "approval-rule",
+    "rawRequirement": "业务员可以创建订单。金额超过10000元需要经理审批。审批失败时显示原因。"
+  },
+  {
+    "caseId": "search-error",
+    "rawRequirement": "用户可以查询订单。查询不到订单时返回空列表，并在网络异常时提示稍后重试。"
+  }
+]

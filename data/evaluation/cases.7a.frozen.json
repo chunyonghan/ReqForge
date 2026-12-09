@@ -1,0 +1,2164 @@
+[
+  {
+    "caseId": "7A-01",
+    "category": "basic",
+    "rawRequirement": "用户提交订单后，系统应保存订单和订单明细，并返回订单编号。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "提交订单",
+          "actor": "用户",
+          "expectedOutcome": "订单及订单明细被保存，并返回订单编号"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "用户提交订单后，系统保存订单和订单明细。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试或数据库检查",
+          "expectedResult": "订单主记录和明细记录均成功保存"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "订单保存成功后，系统返回订单编号。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "响应中包含可追踪的订单编号"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "提交订单",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "订单系统",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "保存订单和明细",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "返回订单编号",
+          "required": true
+        }
+      ],
+      "notes": "FUNCTIONAL 是人工标注中的功能类别，用于表达功能需求；若最终 Schema 只允许既有质量属性枚举，应在评分转换时映射为功能条目而不是强行当作非功能属性。"
+    }
+  },
+  {
+    "caseId": "7A-02",
+    "category": "basic",
+    "rawRequirement": "客户可以按订单编号查询自己的订单详情，详情至少包括商品、数量、金额和当前状态。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "按订单编号查询订单详情",
+          "actor": "客户",
+          "expectedOutcome": "返回本人订单的商品、数量、金额和当前状态"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "客户可以按订单编号查询自己的订单详情。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "查询返回与该客户关联的订单详情"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "订单详情至少包含商品、数量、金额和当前状态。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试和字段检查",
+          "expectedResult": "响应包含四类字段且值与订单一致"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "客户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "输入订单编号",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "查询订单详情",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "订单系统",
+          "required": true
+        },
+        {
+          "elementType": "relationship",
+          "label": "仅查询自己的订单",
+          "required": true
+        }
+      ],
+      "notes": "‘自己的’是访问范围约束，模型如果只写了查询而遗漏归属限制，应判为 PARTIAL。"
+    }
+  },
+  {
+    "caseId": "7A-03",
+    "category": "multi-role",
+    "rawRequirement": "员工提交请假申请，直属主管审批；主管审批通过后，人事可以查看并归档申请。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "提交请假申请",
+          "actor": "员工",
+          "expectedOutcome": "申请进入直属主管审批"
+        },
+        {
+          "action": "审批请假申请",
+          "actor": "直属主管",
+          "expectedOutcome": "审批通过后人事可以查看并归档"
+        },
+        {
+          "action": "查看并归档申请",
+          "actor": "人事",
+          "expectedOutcome": "已通过的申请完成归档"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "员工可以提交请假申请。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "申请记录创建成功并进入待审批状态"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "请假申请由员工的直属主管审批。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "角色权限测试",
+          "expectedResult": "直属主管可以审批，非直属主管不能代替审批"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "主管审批通过后，人事可以查看并归档申请。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "流程测试",
+          "expectedResult": "通过状态的申请对人事可见且可归档"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "员工",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "直属主管",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "人事",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "提交请假申请",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "审批请假申请",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "查看并归档申请",
+          "required": true
+        },
+        {
+          "elementType": "relationship",
+          "label": "审批通过后才能归档",
+          "required": true
+        }
+      ],
+      "notes": "必须保留员工、直属主管、人事三类角色和审批通过后的时序关系。"
+    }
+  },
+  {
+    "caseId": "7A-04",
+    "category": "multi-role",
+    "rawRequirement": "采购员创建采购申请，部门负责人审批金额，财务人员确认付款，申请人可以查看处理进度。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "创建采购申请",
+          "actor": "采购员",
+          "expectedOutcome": "申请进入审批流程"
+        },
+        {
+          "action": "审批采购金额",
+          "actor": "部门负责人",
+          "expectedOutcome": "金额审批完成"
+        },
+        {
+          "action": "确认付款",
+          "actor": "财务人员",
+          "expectedOutcome": "付款状态被确认"
+        },
+        {
+          "action": "查看处理进度",
+          "actor": "申请人",
+          "expectedOutcome": "看到采购申请当前节点"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "采购员可以创建采购申请。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "采购申请创建成功"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "部门负责人审批采购金额。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "角色权限和流程测试",
+          "expectedResult": "只有部门负责人可以完成金额审批"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "财务人员确认付款。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "流程测试",
+          "expectedResult": "付款确认后申请状态被更新"
+        },
+        {
+          "requirementKey": "R04",
+          "statement": "申请人可以查看采购申请处理进度。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "申请人可以看到当前处理节点和状态"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "采购员",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "部门负责人",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "财务人员",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "申请人",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "创建采购申请",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "审批金额",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "确认付款",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "查看处理进度",
+          "required": true
+        }
+      ],
+      "notes": "申请人和采购员是否为同一人不在原文中，不要求模型擅自合并。"
+    }
+  },
+  {
+    "caseId": "7A-05",
+    "category": "basic",
+    "rawRequirement": "管理员可以创建、修改、停用商品，停用后的商品不能被新订单选择。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "创建商品",
+          "actor": "管理员",
+          "expectedOutcome": "商品可被管理"
+        },
+        {
+          "action": "修改商品",
+          "actor": "管理员",
+          "expectedOutcome": "商品信息更新"
+        },
+        {
+          "action": "停用商品",
+          "actor": "管理员",
+          "expectedOutcome": "商品不能被新订单选择"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "管理员可以创建商品。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "商品记录创建成功"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "管理员可以修改商品。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "商品信息被更新"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "管理员可以停用商品。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "商品状态变为停用"
+        },
+        {
+          "requirementKey": "R04",
+          "statement": "停用后的商品不能被新订单选择。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "业务规则测试",
+          "expectedResult": "新订单商品选择列表不包含停用商品"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "管理员",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "创建商品",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "修改商品",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "停用商品",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "商品是否停用",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "新订单选择商品",
+          "required": true
+        }
+      ],
+      "notes": "停用商品的限制作用于新订单，已有订单如何处理未说明，不纳入标准答案。"
+    }
+  },
+  {
+    "caseId": "7A-06",
+    "category": "exception",
+    "rawRequirement": "支付成功后系统扣减库存；库存不足时订单不能支付，并向用户提示库存不足。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "完成支付",
+          "actor": "用户",
+          "expectedOutcome": "系统扣减库存"
+        },
+        {
+          "action": "检查库存",
+          "actor": "订单系统",
+          "expectedOutcome": "库存不足时阻止支付并提示用户"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "支付成功后系统扣减库存。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "事务流程测试",
+          "expectedResult": "支付成功后库存数量按订单数量减少"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "库存不足时订单不能支付。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "异常场景测试",
+          "expectedResult": "库存不足的订单支付被拒绝"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "库存不足时系统向用户提示库存不足。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口和界面测试",
+          "expectedResult": "用户收到明确的库存不足提示"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "支付订单",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "库存是否充足",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "扣减库存",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "提示库存不足",
+          "required": true
+        }
+      ],
+      "notes": "支付与扣库存的精确事务隔离方式未给出，不要求补充实现技术。"
+    }
+  },
+  {
+    "caseId": "7A-07",
+    "category": "exception",
+    "rawRequirement": "用户申请退款，订单已发货时需要客服审核；退款失败时保留失败原因并允许重新发起。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "申请退款",
+          "actor": "用户",
+          "expectedOutcome": "退款申请被记录"
+        },
+        {
+          "action": "审核退款",
+          "actor": "客服",
+          "expectedOutcome": "已发货订单先经过客服审核"
+        },
+        {
+          "action": "重新发起退款",
+          "actor": "用户",
+          "expectedOutcome": "失败退款可以再次提交"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "用户可以申请退款。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "退款申请记录成功"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "订单已发货时退款申请需要客服审核。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "状态分支测试",
+          "expectedResult": "已发货订单进入客服审核节点"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "退款失败时系统保留失败原因。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "故障注入和数据库检查",
+          "expectedResult": "失败状态和原因可查询"
+        },
+        {
+          "requirementKey": "R04",
+          "statement": "退款失败后用户可以重新发起退款。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "异常恢复测试",
+          "expectedResult": "失败记录提供再次发起入口"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "客服",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "申请退款",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "订单是否已发货",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "客服审核",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "记录失败原因并重新发起",
+          "required": true
+        }
+      ],
+      "notes": "未发货订单是否免审核未明确，只要求模型识别已发货分支。"
+    }
+  },
+  {
+    "caseId": "7A-08",
+    "category": "exception",
+    "rawRequirement": "调用外部支付服务超过 5 秒未返回时，系统将支付标记为待确认，不得直接判定为失败。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "调用外部支付服务",
+          "actor": "订单系统",
+          "expectedOutcome": "等待支付服务返回"
+        },
+        {
+          "action": "处理超过5秒未返回",
+          "actor": "订单系统",
+          "expectedOutcome": "支付标记为待确认而不是失败"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "调用外部支付服务超过 5 秒未返回时，支付状态标记为待确认。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "超时故障注入测试",
+          "expectedResult": "超过 5 秒后状态为待确认"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "外部支付服务超时时系统不得直接将支付判定为失败。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "状态断言测试",
+          "expectedResult": "响应超时场景不产生失败结论"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "system",
+          "label": "订单系统",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "外部支付服务",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "调用支付服务",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "是否超过5秒未返回",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "标记待确认",
+          "required": true
+        },
+        {
+          "elementType": "relationship",
+          "label": "不得直接判定失败",
+          "required": true
+        }
+      ],
+      "notes": "异步查询、补偿任务和最终对账未在原文中给出，不纳入标准答案。"
+    }
+  },
+  {
+    "caseId": "7A-09",
+    "category": "non-functional",
+    "rawRequirement": "订单查询接口在 95% 的请求中应在 500 毫秒内返回结果，测试数据量为 100 万条订单。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "查询订单",
+          "actor": "调用方",
+          "expectedOutcome": "在规定性能目标内返回结果"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "订单查询接口 95% 的请求应在 500 毫秒内返回。",
+          "qualityAttribute": "PERFORMANCE",
+          "verificationMethod": "性能测试",
+          "expectedResult": "至少 95% 的请求响应时间不超过 500 毫秒"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "性能测试数据量为 100 万条订单。",
+          "qualityAttribute": "PERFORMANCE",
+          "verificationMethod": "测试环境检查",
+          "expectedResult": "测试数据集包含 100 万条订单"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "调用方",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "查询订单",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "订单查询服务",
+          "required": true
+        },
+        {
+          "elementType": "note",
+          "label": "95% ≤ 500ms，100万条数据",
+          "required": true
+        }
+      ],
+      "notes": "这是明确的性能约束；模型若只写‘查询订单’而遗漏 95%、500 毫秒或数据量，应判为 PARTIAL。"
+    }
+  },
+  {
+    "caseId": "7A-10",
+    "category": "non-functional",
+    "rawRequirement": "系统每天 02:00 执行对账任务，任务失败后最多自动重试 3 次，并记录每次失败原因。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "执行对账任务",
+          "actor": "系统",
+          "expectedOutcome": "每天02:00开始执行"
+        },
+        {
+          "action": "自动重试失败任务",
+          "actor": "系统",
+          "expectedOutcome": "最多重试3次并记录每次失败原因"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "系统每天 02:00 执行对账任务。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "定时任务测试",
+          "expectedResult": "任务在每天 02:00 触发"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "对账任务失败后最多自动重试 3 次。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "故障注入测试",
+          "expectedResult": "失败任务自动重试次数不超过 3 次"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "系统记录每次对账失败原因。",
+          "qualityAttribute": "MAINTAINABILITY",
+          "verificationMethod": "日志或审计记录检查",
+          "expectedResult": "每次失败都有可查询原因"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "system",
+          "label": "对账系统",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "02:00执行对账",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "任务是否失败",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "最多重试3次",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "记录失败原因",
+          "required": true
+        }
+      ],
+      "notes": "重试间隔和最终告警方式未说明，不要求补充。"
+    }
+  },
+  {
+    "caseId": "7A-11",
+    "category": "basic",
+    "rawRequirement": "用户可以搜索知识库文章，搜索结果按相关度排序，并支持按分类筛选。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "搜索知识库文章",
+          "actor": "用户",
+          "expectedOutcome": "得到按相关度排序的结果"
+        },
+        {
+          "action": "按分类筛选结果",
+          "actor": "用户",
+          "expectedOutcome": "结果只保留所选分类"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "用户可以搜索知识库文章。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "返回与搜索条件匹配的文章"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "搜索结果按相关度排序。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "排序规则测试",
+          "expectedResult": "结果按相关度从高到低或既定相关度顺序排列"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "用户可以按分类筛选搜索结果。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "筛选测试",
+          "expectedResult": "筛选结果只包含指定分类文章"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "搜索文章",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "按分类筛选",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "按相关度排序",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "知识库系统",
+          "required": true
+        }
+      ],
+      "notes": "相关度算法未指定，不能把关键词、向量或具体排序公式写成确认事实。"
+    }
+  },
+  {
+    "caseId": "7A-12",
+    "category": "multi-role",
+    "rawRequirement": "讲师发布课程后，学生可以报名；课程管理员可以关闭报名，关闭后学生不能继续报名。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "发布课程",
+          "actor": "讲师",
+          "expectedOutcome": "课程对学生可见"
+        },
+        {
+          "action": "报名课程",
+          "actor": "学生",
+          "expectedOutcome": "报名记录创建"
+        },
+        {
+          "action": "关闭报名",
+          "actor": "课程管理员",
+          "expectedOutcome": "学生不能继续报名"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "讲师可以发布课程。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "课程状态变为已发布"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "课程发布后学生可以报名。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "流程测试",
+          "expectedResult": "已发布课程允许学生报名"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "课程管理员可以关闭报名。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "角色权限测试",
+          "expectedResult": "课程报名状态变为关闭"
+        },
+        {
+          "requirementKey": "R04",
+          "statement": "关闭报名后学生不能继续报名。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "边界测试",
+          "expectedResult": "关闭状态下报名请求被拒绝"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "讲师",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "学生",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "课程管理员",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "发布课程",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "报名课程",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "关闭报名",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "报名是否已关闭",
+          "required": true
+        }
+      ],
+      "notes": "关闭后已有报名记录如何处理未说明，不纳入评分。"
+    }
+  },
+  {
+    "caseId": "7A-13",
+    "category": "exception",
+    "rawRequirement": "文件上传只允许 PDF 和 DOCX，单个文件不超过 20MB；格式或大小不符合时拒绝上传并说明原因。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "上传文件",
+          "actor": "用户",
+          "expectedOutcome": "符合格式和大小限制时上传成功"
+        },
+        {
+          "action": "拒绝不合规文件",
+          "actor": "系统",
+          "expectedOutcome": "说明格式或大小原因"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "文件上传只允许 PDF 和 DOCX 格式。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "格式边界测试",
+          "expectedResult": "PDF/DOCX 可上传，其他格式被拒绝"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "单个上传文件大小不超过 20MB。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "大小边界测试",
+          "expectedResult": "不超过20MB的文件可继续处理，超过则拒绝"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "格式或大小不符合时系统拒绝上传并说明原因。",
+          "qualityAttribute": "USABILITY",
+          "verificationMethod": "异常响应测试",
+          "expectedResult": "上传失败响应明确指出格式或大小原因"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "上传文件",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "格式和大小是否合规",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "保存文件",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "拒绝并说明原因",
+          "required": true
+        }
+      ],
+      "notes": "病毒扫描、存储位置和文件名规则未说明，不要求补充。"
+    }
+  },
+  {
+    "caseId": "7A-14",
+    "category": "non-functional",
+    "rawRequirement": "同一个业务请求重复提交时必须保证幂等，系统最多创建一条业务记录，并返回第一次处理结果。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "提交业务请求",
+          "actor": "调用方",
+          "expectedOutcome": "首次请求创建业务记录"
+        },
+        {
+          "action": "重复提交同一请求",
+          "actor": "调用方",
+          "expectedOutcome": "不创建新记录并返回第一次结果"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "同一个业务请求重复提交时系统必须保证幂等。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "重复请求测试",
+          "expectedResult": "重复请求的业务效果与首次请求一致"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "同一个业务请求最多创建一条业务记录。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "并发和重复提交测试",
+          "expectedResult": "数据库中同一业务请求至多一条记录"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "重复请求返回第一次处理结果。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口响应比较",
+          "expectedResult": "重复请求响应与首次处理结果一致"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "调用方",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "提交业务请求",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "是否重复请求",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "创建一条业务记录",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "返回第一次处理结果",
+          "required": true
+        }
+      ],
+      "notes": "幂等键的具体格式未给出，不能要求模型生成某种请求头或数据库实现。"
+    }
+  },
+  {
+    "caseId": "7A-15",
+    "category": "basic",
+    "rawRequirement": "管理员可以批量导入用户，系统校验必填字段；导入完成后返回成功数量、失败数量和失败行原因。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "批量导入用户",
+          "actor": "管理员",
+          "expectedOutcome": "系统逐行校验并完成导入"
+        },
+        {
+          "action": "查看导入结果",
+          "actor": "管理员",
+          "expectedOutcome": "看到成功数、失败数和失败行原因"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "管理员可以批量导入用户。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "批量接口测试",
+          "expectedResult": "合法用户数据被导入"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "系统校验批量导入数据的必填字段。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "数据校验测试",
+          "expectedResult": "缺少必填字段的行被识别为失败"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "导入完成后返回成功数量和失败数量。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口响应测试",
+          "expectedResult": "响应包含成功行数和失败行数"
+        },
+        {
+          "requirementKey": "R04",
+          "statement": "导入完成后返回失败行原因。",
+          "qualityAttribute": "USABILITY",
+          "verificationMethod": "错误报告测试",
+          "expectedResult": "每个失败行都有可读原因"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "管理员",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "批量导入用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "校验必填字段",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "数据是否合规",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "返回成功数、失败数和失败原因",
+          "required": true
+        }
+      ],
+      "notes": "文件格式、最大行数和事务策略未说明，不纳入标准答案。"
+    }
+  },
+  {
+    "caseId": "7A-16",
+    "category": "non-functional",
+    "rawRequirement": "对单个用户的验证码发送接口进行限流，同一手机号 1 分钟内最多发送 3 次，超限后返回提示。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "发送验证码",
+          "actor": "用户",
+          "expectedOutcome": "在限额内发送成功"
+        },
+        {
+          "action": "处理超限请求",
+          "actor": "系统",
+          "expectedOutcome": "返回超限提示"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "验证码发送接口按单个用户或手机号进行限流。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "限流测试",
+          "expectedResult": "限流计数按用户或手机号隔离"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "同一手机号 1 分钟内最多发送 3 次验证码。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "边界压力测试",
+          "expectedResult": "第4次及之后的请求在同一分钟内被限制"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "超过发送次数限制后系统返回提示。",
+          "qualityAttribute": "USABILITY",
+          "verificationMethod": "接口响应测试",
+          "expectedResult": "超限响应包含明确提示"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "发送验证码",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "1分钟内是否超过3次",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "发送验证码",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "返回超限提示",
+          "required": true
+        }
+      ],
+      "notes": "限流算法和存储介质未指定，不能要求固定使用 Redis 或令牌桶。"
+    }
+  },
+  {
+    "caseId": "7A-17",
+    "category": "multi-role",
+    "rawRequirement": "系统记录用户登录、登出和修改权限的审计日志，安全管理员可以按用户和时间范围查询日志。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "记录登录、登出和权限修改日志",
+          "actor": "系统",
+          "expectedOutcome": "审计事件被保存"
+        },
+        {
+          "action": "按用户和时间范围查询审计日志",
+          "actor": "安全管理员",
+          "expectedOutcome": "返回符合条件的日志"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "系统记录用户登录、登出和修改权限的审计日志。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "审计事件测试",
+          "expectedResult": "三类事件均生成可查询日志"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "安全管理员可以按用户查询审计日志。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "角色权限和查询测试",
+          "expectedResult": "安全管理员可按用户筛选日志"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "安全管理员可以按时间范围查询审计日志。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "查询条件测试",
+          "expectedResult": "返回指定时间范围内的日志"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "system",
+          "label": "系统",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "安全管理员",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "记录审计日志",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "按用户和时间查询日志",
+          "required": true
+        },
+        {
+          "elementType": "relationship",
+          "label": "只有安全管理员查询",
+          "required": true
+        }
+      ],
+      "notes": "普通用户是否可以查看自己的日志未说明，不纳入评分。"
+    }
+  },
+  {
+    "caseId": "7A-18",
+    "category": "exception",
+    "rawRequirement": "用户忘记密码时通过短信验证码重置密码；验证码错误超过 5 次后锁定本次重置流程。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "通过短信验证码重置密码",
+          "actor": "用户",
+          "expectedOutcome": "验证码正确时密码被重置"
+        },
+        {
+          "action": "处理验证码错误",
+          "actor": "系统",
+          "expectedOutcome": "错误超过5次后锁定本次重置流程"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "忘记密码的用户可以通过短信验证码重置密码。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "密码重置流程测试",
+          "expectedResult": "正确验证码验证通过后密码重置成功"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "验证码错误超过 5 次后系统锁定本次重置流程。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "错误次数边界测试",
+          "expectedResult": "第6次错误后当前重置流程被锁定"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "短信服务",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "发送短信验证码",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "验证码是否正确且未超过5次",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "重置密码",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "锁定重置流程",
+          "required": true
+        }
+      ],
+      "notes": "锁定持续时间和解锁方式未指定，不要求模型补充。"
+    }
+  },
+  {
+    "caseId": "7A-19",
+    "category": "basic",
+    "rawRequirement": "营销人员创建优惠券并设置有效期，用户下单时只能使用未过期且满足使用条件的优惠券。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "创建优惠券并设置有效期",
+          "actor": "营销人员",
+          "expectedOutcome": "优惠券可被使用"
+        },
+        {
+          "action": "使用优惠券下单",
+          "actor": "用户",
+          "expectedOutcome": "只接受未过期且满足条件的优惠券"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "营销人员可以创建优惠券并设置有效期。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口测试",
+          "expectedResult": "优惠券及有效期保存成功"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "用户下单时只能使用未过期的优惠券。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "有效期边界测试",
+          "expectedResult": "过期优惠券不能使用"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "用户下单时只能使用满足使用条件的优惠券。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "业务规则测试",
+          "expectedResult": "不满足条件的优惠券不能使用"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "营销人员",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "创建优惠券",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "设置有效期",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "优惠券是否未过期且满足条件",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "使用优惠券下单",
+          "required": true
+        }
+      ],
+      "notes": "具体使用条件没有给出，模型应保留为业务条件而不是擅自补金额或品类。"
+    }
+  },
+  {
+    "caseId": "7A-20",
+    "category": "multi-role",
+    "rawRequirement": "配送员更新配送状态，客户可以查看物流轨迹；客服可以在异常件上登记处理结果。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "更新配送状态",
+          "actor": "配送员",
+          "expectedOutcome": "物流轨迹被更新"
+        },
+        {
+          "action": "查看物流轨迹",
+          "actor": "客户",
+          "expectedOutcome": "看到配送过程"
+        },
+        {
+          "action": "登记异常件处理结果",
+          "actor": "客服",
+          "expectedOutcome": "异常件处理结果被保存"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "配送员可以更新配送状态。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "接口和权限测试",
+          "expectedResult": "配送状态被正确更新"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "客户可以查看物流轨迹。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "查询测试",
+          "expectedResult": "客户看到与本人订单对应的物流轨迹"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "客服可以在异常件上登记处理结果。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "异常件流程测试",
+          "expectedResult": "异常件有可查询的客服处理结果"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "配送员",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "客户",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "客服",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "更新配送状态",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "查看物流轨迹",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "登记异常件处理结果",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "是否异常件",
+          "required": true
+        }
+      ],
+      "notes": "物流轨迹的具体节点和异常类型未给出，不要求补充。"
+    }
+  },
+  {
+    "caseId": "7A-21",
+    "category": "basic",
+    "rawRequirement": "用户预约会议室时选择日期、时间段和会议室，系统不能创建与已有预约时间重叠的预约。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "选择日期、时间段和会议室并预约",
+          "actor": "用户",
+          "expectedOutcome": "无时间冲突时预约创建成功"
+        },
+        {
+          "action": "检查预约时间冲突",
+          "actor": "系统",
+          "expectedOutcome": "与已有预约重叠时拒绝创建"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "用户预约会议室时可以选择日期、时间段和会议室。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "预约接口测试",
+          "expectedResult": "预约请求包含三类选择信息"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "系统不能创建与已有预约时间重叠的预约。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "冲突边界和并发测试",
+          "expectedResult": "重叠预约被拒绝且已有预约不受影响"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "选择日期、时间段和会议室",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "是否与已有预约重叠",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "创建预约",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "拒绝冲突预约",
+          "required": true
+        }
+      ],
+      "notes": "时间边界相邻是否算重叠未说明，标注时需由审查者决定并记录。"
+    }
+  },
+  {
+    "caseId": "7A-22",
+    "category": "exception",
+    "rawRequirement": "在线考试到达截止时间后自动交卷，未提交的答案按已保存的最后版本计分。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "在线答题",
+          "actor": "考生",
+          "expectedOutcome": "答案可保存"
+        },
+        {
+          "action": "到达截止时间自动交卷",
+          "actor": "考试系统",
+          "expectedOutcome": "未提交答案使用最后保存版本计分"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "在线考试到达截止时间后系统自动交卷。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "时间边界测试",
+          "expectedResult": "截止时间到达后试卷状态变为已交卷"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "未提交的答案按已保存的最后版本计分。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "断线和截止时间测试",
+          "expectedResult": "计分使用最后一次保存的答案版本"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "考生",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "考试系统",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "保存答案",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "是否到达截止时间",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "自动交卷",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "按最后保存版本计分",
+          "required": true
+        }
+      ],
+      "notes": "截止时间瞬间正在编辑但未保存的答案如何处理，原文未说明。"
+    }
+  },
+  {
+    "caseId": "7A-23",
+    "category": "exception",
+    "rawRequirement": "编辑保存文档时，如果版本号已被其他人更新，系统拒绝覆盖并提示用户合并最新内容。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "编辑并保存文档",
+          "actor": "用户",
+          "expectedOutcome": "版本未变化时保存成功"
+        },
+        {
+          "action": "处理版本冲突",
+          "actor": "系统",
+          "expectedOutcome": "拒绝覆盖并提示合并最新内容"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "编辑保存文档时系统检查版本号是否已被其他人更新。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "并发编辑测试",
+          "expectedResult": "保存前比较客户端版本和当前版本"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "版本号已被其他人更新时系统拒绝覆盖。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "冲突保存测试",
+          "expectedResult": "旧版本保存请求不覆盖新版本"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "发生版本冲突时系统提示用户合并最新内容。",
+          "qualityAttribute": "USABILITY",
+          "verificationMethod": "错误提示测试",
+          "expectedResult": "用户收到合并最新内容的提示"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "编辑并保存文档",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "版本号是否已更新",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "保存新版本",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "拒绝覆盖并提示合并",
+          "required": true
+        }
+      ],
+      "notes": "合并算法和冲突展示界面未指定，不要求模型补充。"
+    }
+  },
+  {
+    "caseId": "7A-24",
+    "category": "ambiguous",
+    "rawRequirement": "超过3天需要审批。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "识别超过3天的业务对象并进入审批",
+          "actor": "待确认",
+          "expectedOutcome": "超过3天时触发审批；对象、起算点和审批人待确认"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "某个业务对象超过 3 天时需要审批，但业务对象、起算点和审批人待确认。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "需求澄清后设计业务规则测试",
+          "expectedResult": "待确认对象超过3天时生成审批要求"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "decision",
+          "label": "是否超过3天",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "需要审批",
+          "required": true
+        },
+        {
+          "elementType": "note",
+          "label": "业务对象、起算点、审批人待确认",
+          "required": true
+        }
+      ],
+      "notes": "这是刻意设置的歧义样本。不得把订单、请假或任何具体对象当成已确认事实；请审查者决定是否把‘触发审批’保留为期望项。"
+    }
+  },
+  {
+    "caseId": "7A-25",
+    "category": "ambiguous",
+    "rawRequirement": "页面要快速打开，查询结果尽量准确。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "页面打开速度需要满足业务可接受目标，具体指标待确认。",
+          "qualityAttribute": "PERFORMANCE",
+          "verificationMethod": "指标确认后进行性能测试",
+          "expectedResult": "页面响应达到确认后的性能目标"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "查询结果准确性需要满足业务可接受目标，具体定义和指标待确认。",
+          "qualityAttribute": "OTHER",
+          "verificationMethod": "准确性标准确认后进行样本核验",
+          "expectedResult": "查询结果达到确认后的准确性目标"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "system",
+          "label": "查询系统",
+          "required": true
+        },
+        {
+          "elementType": "note",
+          "label": "性能指标待确认",
+          "required": true
+        },
+        {
+          "elementType": "note",
+          "label": "准确性定义和指标待确认",
+          "required": true
+        }
+      ],
+      "notes": "不擅自补充 500ms、95% 或其他阈值；请审查者确认这两个‘待确认质量目标’是否纳入标准答案。"
+    }
+  },
+  {
+    "caseId": "7A-26",
+    "category": "multi-role",
+    "rawRequirement": "部门负责人出差时，副负责人可以代为审批；系统应记录实际审批人和被代理负责人。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "代为审批",
+          "actor": "副负责人",
+          "expectedOutcome": "部门负责人出差时完成审批"
+        },
+        {
+          "action": "记录审批代理关系",
+          "actor": "系统",
+          "expectedOutcome": "记录实际审批人和被代理负责人"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "部门负责人出差时，副负责人可以代为审批。",
+          "qualityAttribute": "FUNCTIONAL",
+          "verificationMethod": "代理审批权限测试",
+          "expectedResult": "满足出差条件时副负责人可以完成审批"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "系统记录实际审批人。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "审计记录检查",
+          "expectedResult": "记录中显示副负责人这一实际操作人"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "系统记录被代理负责人。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "审计记录检查",
+          "expectedResult": "记录中显示被代理的部门负责人"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "部门负责人",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "副负责人",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "部门负责人是否出差",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "副负责人代为审批",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "记录实际审批人和被代理负责人",
+          "required": true
+        }
+      ],
+      "notes": "出差状态如何维护、代理授权是否需要额外审批未说明，不纳入评分。"
+    }
+  },
+  {
+    "caseId": "7A-27",
+    "category": "exception",
+    "rawRequirement": "调用外部物流接口失败时，系统保留待同步状态并在 10 分钟后重试，连续失败需要通知运维人员。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "调用外部物流接口",
+          "actor": "系统",
+          "expectedOutcome": "同步物流信息"
+        },
+        {
+          "action": "处理物流接口失败",
+          "actor": "系统",
+          "expectedOutcome": "保持待同步，10分钟后重试"
+        },
+        {
+          "action": "通知连续失败",
+          "actor": "系统",
+          "expectedOutcome": "运维人员收到通知"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "外部物流接口失败时系统保留待同步状态。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "接口故障注入测试",
+          "expectedResult": "物流记录状态为待同步"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "外部物流接口失败后系统在 10 分钟后重试。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "定时重试测试",
+          "expectedResult": "失败记录在10分钟后再次发起同步"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "连续失败时系统通知运维人员。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "连续失败告警测试",
+          "expectedResult": "达到连续失败条件后运维人员收到通知"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "system",
+          "label": "业务系统",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "外部物流接口",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "运维人员",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "物流接口是否调用成功",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "保留待同步状态",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "10分钟后重试",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "通知运维人员",
+          "required": true
+        }
+      ],
+      "notes": "‘连续失败’的次数阈值未说明，不能擅自设为3次或其他数值。"
+    }
+  },
+  {
+    "caseId": "7A-28",
+    "category": "non-functional",
+    "rawRequirement": "订单和支付审计数据至少保留 5 年，只有审计管理员可以查询和导出，普通业务用户不可见。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "保留订单和支付审计数据",
+          "actor": "系统",
+          "expectedOutcome": "数据至少保存5年"
+        },
+        {
+          "action": "查询和导出审计数据",
+          "actor": "审计管理员",
+          "expectedOutcome": "审计管理员可访问数据"
+        },
+        {
+          "action": "访问审计数据",
+          "actor": "普通业务用户",
+          "expectedOutcome": "不可见"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "订单和支付审计数据至少保留 5 年。",
+          "qualityAttribute": "RELIABILITY",
+          "verificationMethod": "生命周期和数据保留测试",
+          "expectedResult": "数据在5年内不会被策略自动删除"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "只有审计管理员可以查询和导出订单及支付审计数据。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "角色权限测试",
+          "expectedResult": "审计管理员可查询导出，其他角色被拒绝"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "普通业务用户不可见订单和支付审计数据。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "越权访问测试",
+          "expectedResult": "普通业务用户无法查询或导出审计数据"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "审计管理员",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "普通业务用户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "保留审计数据5年",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "查询和导出审计数据",
+          "required": true
+        },
+        {
+          "elementType": "relationship",
+          "label": "普通业务用户不可见",
+          "required": true
+        }
+      ],
+      "notes": "归档介质、加密方式和删除审批未说明，不纳入评分。"
+    }
+  },
+  {
+    "caseId": "7A-29",
+    "category": "non-functional",
+    "rawRequirement": "核心下单服务月度可用性不低于 99.9%，发生故障时应能在 30 分钟内恢复服务。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "提供核心下单服务",
+          "actor": "下单系统",
+          "expectedOutcome": "月度可用性达到99.9%"
+        },
+        {
+          "action": "故障恢复",
+          "actor": "运维人员",
+          "expectedOutcome": "故障发生后30分钟内恢复服务"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "核心下单服务月度可用性不低于 99.9%。",
+          "qualityAttribute": "AVAILABILITY",
+          "verificationMethod": "可用性监控和月度统计",
+          "expectedResult": "月度可用性指标不低于99.9%"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "核心下单服务发生故障时应在 30 分钟内恢复。",
+          "qualityAttribute": "AVAILABILITY",
+          "verificationMethod": "故障演练和恢复时间测量",
+          "expectedResult": "故障恢复时间不超过30分钟"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "system",
+          "label": "核心下单服务",
+          "required": true
+        },
+        {
+          "elementType": "actor",
+          "label": "运维人员",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "是否发生故障",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "30分钟内恢复服务",
+          "required": true
+        },
+        {
+          "elementType": "note",
+          "label": "月度可用性≥99.9%",
+          "required": true
+        }
+      ],
+      "notes": "可用性统计窗口和故障排除范围未说明，不要求模型补充。"
+    }
+  },
+  {
+    "caseId": "7A-30",
+    "category": "ambiguous",
+    "rawRequirement": "系统要支持高并发，推荐结果准确率要高，且不同租户之间的数据必须隔离。",
+    "annotationStatus": "FROZEN",
+    "humanAnnotation": {
+      "keyActions": [
+        {
+          "action": "在并发请求下提供推荐结果",
+          "actor": "用户",
+          "expectedOutcome": "系统保持可用；并发目标待确认"
+        },
+        {
+          "action": "访问本租户数据",
+          "actor": "租户用户",
+          "expectedOutcome": "不能看到其他租户数据"
+        }
+      ],
+      "expectedRequirements": [
+        {
+          "requirementKey": "R01",
+          "statement": "系统需要支持高并发，具体并发量和性能目标待确认。",
+          "qualityAttribute": "SCALABILITY",
+          "verificationMethod": "并发指标确认后进行压力测试",
+          "expectedResult": "达到确认后的并发和响应目标"
+        },
+        {
+          "requirementKey": "R02",
+          "statement": "推荐结果准确率需要达到业务可接受目标，具体定义和指标待确认。",
+          "qualityAttribute": "OTHER",
+          "verificationMethod": "准确率定义确认后进行离线或在线评测",
+          "expectedResult": "达到确认后的推荐准确率目标"
+        },
+        {
+          "requirementKey": "R03",
+          "statement": "不同租户之间的数据必须隔离。",
+          "qualityAttribute": "SECURITY",
+          "verificationMethod": "跨租户越权测试",
+          "expectedResult": "一个租户无法读取或修改另一个租户的数据"
+        }
+      ],
+      "acceptableDiagramElements": [
+        {
+          "elementType": "actor",
+          "label": "租户用户",
+          "required": true
+        },
+        {
+          "elementType": "system",
+          "label": "推荐系统",
+          "required": true
+        },
+        {
+          "elementType": "decision",
+          "label": "是否属于当前租户",
+          "required": true
+        },
+        {
+          "elementType": "action",
+          "label": "返回推荐结果",
+          "required": true
+        },
+        {
+          "elementType": "note",
+          "label": "并发目标和准确率指标待确认",
+          "required": true
+        }
+      ],
+      "notes": "这是混合型歧义样本。‘不同租户数据隔离’语义相对明确；‘高并发’和‘准确率高’不得擅自补数值。请审查者确认是否将 R03 作为确认需求、R01/R02 作为待确认需求。"
+    }
+  }
+]

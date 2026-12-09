@@ -1,0 +1,1 @@
+{"expectedPassed":false,"expectedRules":["MERMAID_PRECHECK_INVALID"],"expectedPaths":["$.flowchartCode"],"notes":"节点方括号未闭合。"}

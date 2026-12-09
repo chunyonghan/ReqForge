@@ -1,0 +1,5 @@
+@startuml
+actor "管理员" as Admin
+usecase "提交需求" aass Submit
+Admin --> Submit
+@enduml

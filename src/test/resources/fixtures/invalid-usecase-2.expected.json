@@ -1,0 +1,1 @@
+{"expectedPassed":false,"expectedRules":["PLANTUML_SYNTAX_INVALID"],"expectedPaths":["$.usecaseCode"],"notes":"不可识别的图语句必须由真实 JAR 拒绝。"}

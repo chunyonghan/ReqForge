@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReqForge 需求建模演示</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/plantuml-encoder@1.4.0/dist/plantuml-encoder.min.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937; }
+    header { padding: 12px 18px; background: #111827; color: white; }
+    main { display: grid; grid-template-columns: 34% 66%; min-height: calc(100vh - 54px); }
+    section { padding: 16px; box-sizing: border-box; }
+    #input-panel { background: #f3f4f6; border-right: 1px solid #d1d5db; }
+    textarea { width: 100%; min-height: 210px; box-sizing: border-box; padding: 10px; }
+    button { margin-top: 10px; padding: 8px 16px; cursor: pointer; }
+    .status { margin-top: 10px; min-height: 24px; white-space: pre-wrap; }
+    pre { white-space: pre-wrap; background: #f9fafb; padding: 10px; border: 1px solid #e5e7eb; }
+    .diagram { min-height: 120px; border: 1px solid #e5e7eb; padding: 10px; overflow: auto; }
+    img { max-width: 100%; }
+  </style>
+</head>
+<body>
+<header><strong>ReqForge</strong> · 需求生成、确定性门禁与语义审查演示</header>
+<main>
+  <section id="input-panel">
+    <h2>输入需求</h2>
+    <textarea id="rawRequirement">管理员可以提交需求。系统应在3秒内返回结果。超过3天需要审批。无法保存需求时给出错误提示。</textarea>
+    <button id="runButton">运行完整工作流</button>
+    <div id="status" class="status"></div>
+  </section>
+  <section>
+    <h2>SRS</h2>
+    <pre id="srsText">尚未生成</pre>
+    <h2>PlantUML 用例图</h2>
+    <div id="usecaseDiagram" class="diagram">尚未生成</div>
+    <pre id="usecaseCode"></pre>
+    <h2>Mermaid 流程图</h2>
+    <div id="flowchartDiagram" class="diagram">尚未生成</div>
+    <pre id="flowchartCode"></pre>
+  </section>
+</main>
+<script>
+  // Mermaid 只负责渲染代码，语义和语法门禁仍由后端执行。
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+
+  const byId = id => document.getElementById(id);
+  const status = text => { byId('status').textContent = text; };
+
+  async function renderMermaid(code) {
+    const id = 'mermaid-' + Date.now();
+    const result = await mermaid.render(id, code);
+    byId('flowchartDiagram').innerHTML = result.svg;
+  }
+
+  function renderPlantUml(code) {
+    const encoded = plantumlEncoder.encode(code);
+    const image = document.createElement('img');
+    image.alt = 'PlantUML 用例图';
+    image.src = 'https://www.plantuml.com/plantuml/svg/' + encoded;
+    byId('usecaseDiagram').replaceChildren(image);
+  }
+
+  byId('runButton').addEventListener('click', async () => {
+    const rawRequirement = byId('rawRequirement').value.trim();
+    if (!rawRequirement) { status('请输入需求。'); return; }
+    byId('runButton').disabled = true;
+    status('正在调用 Extractor → Writer → Reviewer Lite，请稍候……');
+    try {
+      const response = await fetch('/api/v1/workflow/run', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rawRequirement })
+      });
+      const envelope = await response.json();
+      if (!response.ok || envelope.code !== '00000') {
+        throw new Error(envelope.message || ('HTTP ' + response.status));
+      }
+      const data = envelope.data;
+      byId('srsText').textContent = data.writer?.srsText || '没有 SRS 结果';
+      byId('usecaseCode').textContent = data.writer?.usecaseCode || '';
+      byId('flowchartCode').textContent = data.writer?.flowchartCode || '';
+      if (data.writer?.usecaseCode) renderPlantUml(data.writer.usecaseCode);
+      if (data.writer?.flowchartCode) await renderMermaid(data.writer.flowchartCode);
+      status('状态：' + data.status + '\nrunId：' + data.runId
+        + '\n路由：' + (data.routeHistory || []).join(' → '));
+    } catch (error) {
+      status('调用失败：' + error.message);
+    } finally {
+      byId('runButton').disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

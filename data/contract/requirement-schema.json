@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reqforge.local/schemas/requirement-schema.json",
+  "title": "ReqForge Structured Requirements",
+  "description": "Structured requirement-analysis output extracted from a user's natural-language requirements. Empty arrays mean that no items of that kind were identified; they do not authorize the model to invent content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "actors",
+    "functionalRequirements",
+    "nonFunctionalRequirements",
+    "businessRules",
+    "exceptions",
+    "acceptanceCriteria",
+    "openQuestions",
+    "assumptions",
+    "traceability"
+  ],
+  "properties": {
+    "actors": {
+      "type": "array",
+      "description": "People, external systems, or other entities that interact with the system.",
+      "items": { "$ref": "#/$defs/actor" }
+    },
+    "functionalRequirements": {
+      "type": "array",
+      "description": "Behaviors or services the system is expected to provide.",
+      "items": { "$ref": "#/$defs/requirement" }
+    },
+    "nonFunctionalRequirements": {
+      "type": "array",
+      "description": "Quality attributes or constraints, such as performance, security, availability, or usability. Do not convert vague wishes into confirmed measurable targets without evidence.",
+      "items": { "$ref": "#/$defs/nonFunctionalRequirement" }
+    },
+    "businessRules": {
+      "type": "array",
+      "description": "Business policies or constraints stated in, or carefully inferred from, the source text.",
+      "items": { "$ref": "#/$defs/businessRule" }
+    },
+    "exceptions": {
+      "type": "array",
+      "description": "Error, boundary, or exceptional scenarios relevant to the requirements.",
+      "items": { "$ref": "#/$defs/exception" }
+    },
+    "acceptanceCriteria": {
+      "type": "array",
+      "description": "Verifiable conditions for deciding whether a functional requirement is satisfied.",
+      "items": { "$ref": "#/$defs/acceptanceCriterion" }
+    },
+    "openQuestions": {
+      "type": "array",
+      "description": "Unresolved questions that require clarification; keep them separate from assumptions.",
+      "items": { "$ref": "#/$defs/openQuestion" }
+    },
+    "assumptions": {
+      "type": "array",
+      "description": "Provisional interpretations inferred by the model because the source text does not fully specify them. They are not confirmed facts and must not be merged into openQuestions.",
+      "items": { "$ref": "#/$defs/assumption" }
+    },
+    "traceability": {
+      "type": "array",
+      "description": "Links an exact quotation from the original requirement text to the functional requirement derived from it.",
+      "items": { "$ref": "#/$defs/traceabilityLink" }
+    }
+  },
+  "$defs": {
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actorId", "name", "description", "sourceQuote", "relatedRequirementIds"],
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "description": "Stable identifier for this actor within the analysis result." },
+        "name": { "type": "string", "minLength": 1, "description": "Short actor name." },
+        "description": { "type": "string", "minLength": 1, "description": "The actor's role or interaction with the system." },
+        "sourceQuote": { "type": "string", "minLength": 1, "description": "Exact supporting text from the original requirement." },
+        "relatedRequirementIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Functional requirement identifiers this actor participates in. Use an empty array when no reliable association can be established; otherwise each identifier must exist in functionalRequirements." }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirementId", "title", "description", "sourceQuote", "requirementStatus"],
+      "properties": {
+        "requirementId": { "type": "string", "minLength": 1, "description": "Stable identifier for this requirement within the analysis result." },
+        "title": { "type": "string", "minLength": 1, "description": "Concise requirement title." },
+        "description": { "type": "string", "minLength": 1, "description": "The requirement stated clearly and with one primary intent." },
+        "sourceQuote": { "type": "string", "minLength": 1, "description": "Exact supporting excerpt from the user's original text; do not fabricate a quotation." },
+        "requirementStatus": {
+          "type": "string",
+          "enum": ["CONFIRMED", "PENDING", "SUGGESTED"],
+          "description": "CONFIRMED means explicitly stated by the user; PENDING means the intent is unclear or awaits clarification; SUGGESTED means the model inferred a possible requirement that the user has not confirmed. This prevents guesses from being presented as agreed requirements."
+        }
+      }
+    },
+    "nonFunctionalRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requirementId", "title", "description", "sourceQuote", "requirementStatus", "qualityAttribute"],
+      "properties": {
+        "requirementId": { "type": "string", "minLength": 1, "description": "Stable identifier for this non-functional requirement within the analysis result." },
+        "title": { "type": "string", "minLength": 1, "description": "Concise non-functional requirement title." },
+        "description": { "type": "string", "minLength": 1, "description": "The quality attribute or constraint stated clearly and with one primary intent." },
+        "sourceQuote": { "type": "string", "minLength": 1, "description": "Exact supporting excerpt from the user's original text; do not fabricate a quotation." },
+        "requirementStatus": {
+          "type": "string",
+          "enum": ["CONFIRMED", "PENDING", "SUGGESTED"],
+          "description": "CONFIRMED means explicitly stated by the user; PENDING means the intent is unclear or awaits clarification; SUGGESTED means the model inferred a possible requirement that the user has not confirmed."
+        },
+        "qualityAttribute": {
+          "type": "string",
+          "enum": ["PERFORMANCE", "SECURITY", "AVAILABILITY", "RELIABILITY", "USABILITY", "COMPATIBILITY", "MAINTAINABILITY", "PORTABILITY", "SCALABILITY", "OTHER", "UNCLASSIFIED"],
+          "description": "Controlled classification of the non-functional requirement. Use OTHER for a clearly identified category outside the listed values; use UNCLASSIFIED when the source does not support a reliable category and set requirementStatus to PENDING or SUGGESTED as appropriate."
+        }
+      }
+    },
+    "businessRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "description", "sourceQuote", "relatedRequirementIds"],
+      "properties": {
+        "ruleId": { "type": "string", "minLength": 1, "description": "Stable identifier for this business rule." },
+        "description": { "type": "string", "minLength": 1, "description": "The policy or constraint in clear language." },
+        "sourceQuote": { "type": "string", "minLength": 1, "description": "Exact supporting excerpt from the original requirement." },
+        "relatedRequirementIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Functional requirement identifiers constrained by this rule. Use an empty array when no reliable association can be established; otherwise each identifier must exist in functionalRequirements." }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exceptionId", "description", "sourceQuote", "relatedRequirementIds"],
+      "properties": {
+        "exceptionId": { "type": "string", "minLength": 1, "description": "Stable identifier for this exceptional scenario." },
+        "description": { "type": "string", "minLength": 1, "description": "The condition and expected system response, when specified." },
+        "sourceQuote": { "type": "string", "minLength": 1, "description": "Exact supporting excerpt from the original requirement; if the scenario is inferred, record that interpretation as an assumption instead." },
+        "relatedRequirementIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Functional requirement identifiers affected by this exceptional scenario. Use an empty array when no reliable association can be established; otherwise each identifier must exist in functionalRequirements." }
+      }
+    },
+    "acceptanceCriterion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["criterionId", "requirementId", "description", "verificationMethod", "expectedResult"],
+      "properties": {
+        "criterionId": { "type": "string", "minLength": 1, "description": "Stable identifier for this acceptance criterion." },
+        "requirementId": { "type": "string", "minLength": 1, "description": "The requirement this criterion verifies; must refer to an item in functionalRequirements." },
+        "description": { "type": "string", "minLength": 1, "description": "An observable condition that can be checked to determine whether the requirement is satisfied." },
+        "verificationMethod": { "type": "string", "minLength": 1, "description": "How the criterion can be checked, such as by test, inspection, or analysis. If the source does not establish a method, use the literal '待确认'; do not invent a confirmed method." },
+        "expectedResult": { "type": "string", "minLength": 1, "description": "The observable outcome that indicates the criterion is met. If the source does not establish it, use the literal '待确认'; do not invent a confirmed result." }
+      }
+    },
+    "openQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionId", "question"],
+      "properties": {
+        "questionId": { "type": "string", "minLength": 1, "description": "Stable identifier for this clarification question." },
+        "question": { "type": "string", "minLength": 1, "description": "A specific unanswered question for the user or stakeholder." },
+        "relatedRequirementIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Requirement identifiers affected by the answer, when known." }
+      }
+    },
+    "assumption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assumptionId", "description", "basis"],
+      "properties": {
+        "assumptionId": { "type": "string", "minLength": 1, "description": "Stable identifier for this provisional assumption." },
+        "description": { "type": "string", "minLength": 1, "description": "The interpretation temporarily used to proceed." },
+        "basis": { "type": "string", "minLength": 1, "description": "Why this interpretation was inferred and what source context led to it." },
+        "relatedRequirementIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "description": "Requirement identifiers affected by this assumption, when known." }
+      }
+    },
+    "traceabilityLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceQuote", "requirementId"],
+      "properties": {
+        "sourceQuote": { "type": "string", "minLength": 1, "description": "Exact excerpt from the original requirement text." },
+        "requirementId": { "type": "string", "minLength": 1, "description": "Identifier of the functional requirement derived from this excerpt." }
+      }
+    }
+  }
+}

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      Spring Boot 父 POM 统一管理 Spring、Jackson、Tomcat 等依赖的兼容版本。
+      单个依赖因此无需重复写版本号，避免手工选版本造成冲突。
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.16</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.reqforge</groupId>
+    <artifactId>ReqForge</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>ReqForge</name>
+
+    <properties>
+        <!-- 项目和 Spring Boot 运行环境统一使用 JDK 17。 -->
+        <java.version>17</java.version>
+        <!-- 源码文件统一按 UTF-8 读写，避免中英文注释在不同机器上乱码。 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!--
+          笔记外知识：JSON Schema 校验器版本必须与项目使用的 Jackson 主版本匹配。
+          2.x 适配 Jackson 2；项目当前 Spring Boot 3.5 使用 Jackson 2，因此不选 3.x。
+        -->
+        <networknt-json-schema-validator.version>2.0.8</networknt-json-schema-validator.version>
+        <!-- 笔记外知识：外部工具也锁定版本，使图语法检查在不同机器上可复现。 -->
+        <plantuml.version>1.2026.9</plantuml.version>
+    </properties>
+
+    <dependencies>
+        <!-- 提供 Spring MVC、内嵌 Web 容器和 JSON HTTP 接口能力。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- 提供 Jakarta Bean Validation 注解及其运行时校验实现。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+        <!--
+          学习映射：课程笔记中的 Java/Spring 分层基础；具体 ORM 映射属于笔记外知识（待核对）。
+          该 starter 提供 Spring Data JPA、Hibernate 和事务基础设施，后续四个实体通过它映射到 PostgreSQL 表。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!--
+          笔记外知识：Flyway 数据库迁移。
+          应用启动时按版本顺序执行 src/main/resources/db/migration 下的 SQL，避免开发、测试、部署环境手工建表不一致。
+        -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <!--
+          笔记外知识：Flyway 新版把 PostgreSQL 支持拆为独立模块。
+          显式引入它，确保 Flyway 能识别 jdbc:postgresql URL 并执行 PostgreSQL 迁移脚本。
+        -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <!--
+          笔记外知识：JDBC 驱动是 Java 程序与 PostgreSQL 建立连接的桥梁。
+          运行时由 Spring Boot 加载，版本由 Spring Boot 父 POM 统一管理，避免手工选版本冲突。
+        -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!--
+          笔记外知识：JSON Schema 是结构化需求的机器可执行契约。
+          门禁用它检查字段类型、必填项、枚举和额外字段，语义正确性仍交给 Reviewer Lite。
+        -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${networknt-json-schema-validator.version}</version>
+        </dependency>
+        <!--
+          学习映射：课程第 25 章 Micrometer/Prometheus 监控。
+          Actuator 提供应用管理端点，并把 Spring Boot 的指标能力接入应用。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!--
+          学习映射：课程第 25 章 Micrometer/Prometheus 监控。
+          该 Registry 将 Micrometer 收集的指标转换为 Prometheus 可抓取的格式。
+        -->
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <!-- 测试专用依赖：包含 JUnit、Spring 测试支持和常用 Mock 对象。 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+            </resource>
+            <!-- 直接打包冻结契约，避免维护第二份 Schema，也不依赖启动工作目录。 -->
+            <resource>
+                <directory>data/contract</directory>
+                <targetPath>contract</targetPath>
+                <filtering>false</filtering>
+                <includes><include>requirement-schema.json</include></includes>
+            </resource>
+            <!-- Maven 下载的真实 PlantUML JAR 随应用打包，运行时仍用独立 JVM 校验。 -->
+            <resource>
+                <directory>${project.build.directory}/generated-resources/plantuml</directory>
+                <filtering>false</filtering>
+            </resource>
+        </resources>
+        <plugins>
+            <!-- generate-resources 早于编译和测试；一次 Maven test 即可准备真实检查器。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>prepare-plantuml</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>copy</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>net.sourceforge.plantuml</groupId>
+                                    <artifactId>plantuml</artifactId>
+                                    <version>${plantuml.version}</version>
+                                    <type>jar</type>
+                                    <outputDirectory>${project.build.directory}/generated-resources/plantuml/tools</outputDirectory>
+                                    <destFileName>plantuml.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 支持把应用打成可执行 Spring Boot JAR，后续可用 java -jar 启动。 -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

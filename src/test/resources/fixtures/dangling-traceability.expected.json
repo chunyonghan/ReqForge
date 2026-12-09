@@ -1,0 +1,6 @@
+{
+  "expectedPassed": false,
+  "expectedRules": ["REQUIREMENT_REFERENCE_INVALID"],
+  "expectedPaths": ["$.traceability[0].requirementId"],
+  "notes": "traceability 指向不存在的功能需求 ID。"
+}
